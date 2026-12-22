@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REN AI — Interactive Preview</title>
+<style>
+:root{
+  --site-primary:#7c5cff;
+  --site-on-primary:#ffffff;
+  --site-secondary:#10213b;
+  --site-on-secondary:#f4f6ff;
+  --site-background:#080d19;
+  --site-on-background:#edf1ff;
+  --site-font-body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --site-font-heading:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --site-heading-scale:1;
+  --site-spacing-scale:1;
+  --site-radius-scale:1;
+  --site-decoration-opacity:1;
+  --surface:#111a2b;
+  --surface2:#17233a;
+  --muted:#9aa8c2;
+  --line:#263550;
+  --good:#4adea4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--site-background);color:var(--site-on-background);font-family:var(--site-font-body)}
+button,input,textarea{font:inherit}
+#app{min-height:100vh;width:100%;border-radius:0;background:var(--site-background);color:var(--site-on-background);overflow:hidden}
+header{height:70px;padding:0 calc(28px * var(--site-spacing-scale));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--site-secondary);color:var(--site-on-secondary)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px}
+.logo{height:37px;width:37px;border-radius:12px;background:var(--site-primary);color:var(--site-on-primary);display:grid;place-items:center;font-weight:900;box-shadow:0 8px 25px #7c5cff44}
+.brand small{display:block;color:#aebbd4;font-weight:500;font-size:10px;letter-spacing:1.7px;margin-top:2px}
+.topright{display:flex;align-items:center;gap:13px;color:#b7c4dc;font-size:12px}
+.live{display:flex;align-items:center;gap:7px}
+.dot{height:7px;width:7px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good)}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside{padding:24px 14px;background:#0b1322;border-right:1px solid var(--line)}
+.navlabel{font-size:10px;letter-spacing:1.5px;color:#73829d;padding:8px 12px 12px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;margin:4px 0;border-radius:12px;color:#aebbd4;font-size:13px;cursor:pointer;transition:.2s}
+.nav:hover,.nav.active{background:#1d2a45;color:white}
+.nav.active{box-shadow:inset 3px 0 var(--site-primary)}
+.nav .ico{width:18px;text-align:center}
+.aside-bottom{margin-top:34px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#101a2b}
+.aside-bottom b{font-size:12px}
+.aside-bottom p{font-size:11px;color:var(--muted);line-height:1.5}
+main{padding:30px clamp(18px,4vw,52px) 50px;max-width:1400px;width:100%;margin:0 auto}
+.eyebrow{font-size:11px;color:#a99bff;letter-spacing:1.8px;text-transform:uppercase;font-weight:700}
+h1{font-family:var(--site-font-heading);font-size:calc(34px * var(--site-heading-scale));line-height:1.12;margin:10px 0 8px;letter-spacing:-1.2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 25px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:calc(16px * var(--site-radius-scale));padding:18px}
+.stat .k{font-size:11px;color:var(--muted)}
+.stat .v{font-size:25px;font-weight:800;margin:8px 0 4px;letter-spacing:-.7px}
+.stat .foot{font-size:10px;color:#8190aa}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:calc(18px * var(--site-radius-scale));padding:20px;margin-top:17px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0}
+.pill{font-size:10px;color:#a9f3d2;background:#13352f;border:1px solid #23594d;padding:6px 9px;border-radius:30px}
+.chatbox{min-height:280px;display:flex;flex-direction:column;gap:13px}
+.msg{max-width:82%;padding:13px 15px;border-radius:14px;background:var(--surface2);font-size:13px;line-height:1.55;color:#dce5fa}
+.msg.user{align-self:flex-end;background:#30265c;color:#fff}
+.msg .who{font-size:10px;color:#a99bff;font-weight:700;margin-bottom:5px}
+.chat-input{display:flex;gap:10px;margin-top:16px}
+input,textarea{width:100%;background:#0b1424;color:white;border:1px solid var(--line);border-radius:12px;padding:13px;outline:none}
+input:focus,textarea:focus{border-color:var(--site-primary)}
+button{border:0;border-radius:12px;padding:12px 17px;background:var(--site-primary);color:var(--site-on-primary);font-weight:700;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button.ghost{background:#1b2942;border:1px solid var(--line);color:#dce5fa}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tool{padding:8px 11px;border:1px solid var(--line);background:#101b2d;border-radius:9px;font-size:11px;color:#b9c7df;cursor:pointer}
+.tool:hover{border-color:var(--site-primary)}
+.hidden{display:none!important}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+textarea{min-height:125px;resize:vertical;line-height:1.5}
+.code{background:#08111e;border:1px solid var(--line);border-radius:12px;padding:15px;font:12px/1.7 ui-monospace,SFMono-Regular,monospace;color:#b7d6ff;white-space:pre-wrap;min-height:150px}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table td,.table th{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+.table th{color:#8999b5;font-weight:600}
+.token{color:#b7aaff;font-weight:700}
+.meter{height:8px;border-radius:9px;background:#263550;overflow:hidden;margin:12px 0}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,#7355ff,#44d5c0);width:75%}
+.notice{padding:12px 14px;background:#28233f;border:1px solid #51437d;border-radius:12px;color:#d9d0ff;font-size:11px;line-height:1.5;margin-top:14px}
+footer{text-align:center;color:#667794;font-size:10px;padding:28px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}aside{display:flex;gap:4px;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel,.aside-bottom{display:none}.nav{white-space:nowrap;margin:0;padding:10px}.grid{grid-template-columns:1fr}.split{grid-template-columns:1fr}main{padding:24px 16px}.topright .live{display:none}header{padding:0 16px}.msg{max-width:95%}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><div class="logo">R</div><div>REN AI<small>INTELLIGENCE WORKSPACE</small></div></div>
+  <div class="topright"><span class="live"><i class="dot"></i> Preview mode</span><span>v0.1 concept</span></div>
+</header>
+<div class="layout">
+<aside>
+  <div class="navlabel">WORKSPACE</div>
+  <div class="nav active" data-page="assistant"><span class="ico">✦</span> Assistant</div>
+  <div class="nav" data-page="builder"><span class="ico">⌘</span> AI Builder</div>
+  <div class="nav" data-page="research"><span class="ico">◎</span> Research</div>
+  <div class="nav" data-page="code"><span class="ico">‹›</span> Code Studio</div>
+  <div class="nav" data-page="blockchain"><span class="ico">◈</span> REN Blockchain</div>
+  <div class="aside-bottom"><b>REN ecosystem</b><p>AI workspace + blockchain dashboard dalam satu tempat.</p><span class="pill">Prototype interface</span></div>
+</aside>
+<main>
+<section id="assistant" class="page">
+  <div class="eyebrow">Your AI workspace</div>
+  <h1>Halo, apa yang ingin<br>kita bangun hari ini?</h1>
+  <p class="sub">Tanya, riset, coding, dan kembangkan ide bersama REN AI.</p>
+  <div class="grid">
+    <div class="stat"><div class="k">MODE AKTIF</div><div class="v">Assistant</div><div class="foot">Percakapan & ide</div></div>
+    <div class="stat"><div class="k">TOOLS</div><div class="v">04</div><div class="foot">Chat · Build · Research · Code</div></div>
+    <div class="stat"><div class="k">ECOSYSTEM</div><div class="v">REN</div><div class="foot">Blockchain integration concept</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>✦ Chat dengan REN AI</h2><span class="pill">Demo interaction</span></div>
+    <div class="chatbox" id="chat">
+      <div class="msg"><div class="who">REN AI</div>Halo! Saya REN AI. Saya bisa membantu membuat rencana aplikasi, menjelaskan konsep blockchain, atau menulis kode. Coba ketik permintaan di bawah.</div>
+    </div>
+    <div class="tools"><span class="tool" data-prompt="Buatkan roadmap pengembangan REN Blockchain">Roadmap blockchain</span><span class="tool" data-prompt="Buatkan contoh API untuk aplikasi REN AI">Contoh API</span><span class="tool" data-prompt="Jelaskan cara kerja smart contract">Smart contract</span></div>
+    <div class="chat-input"><input id="prompt" placeholder="Tulis pesan untuk REN AI..." /><button id="send">Kirim ↗</button></div>
+  </div>
+</section>
+<section id="builder" class="page hidden">
+  <div class="eyebrow">Create with AI</div><h1>AI Builder</h1><p class="sub">Rancang aplikasi dari deskripsi singkat.</p>
+  <div class="panel"><h2>Deskripsikan aplikasi</h2><p class="sub">Contoh: dashboard mining dengan statistik, wallet, dan riwayat transaksi.</p><textarea id="buildPrompt" placeholder="Saya ingin membuat aplikasi..."></textarea><div class="chat-input"><button id="buildBtn">Generate konsep ↗</button></div><div class="notice hidden" id="buildResult"></div></div>
+</section>
+<section id="research" class="page hidden">
+  <div class="eyebrow">Explore knowledge</div><h1>Research Hub</h1><p class="sub">Ruang riset untuk menyusun pertanyaan dan catatan.</p>
+  <div class="panel"><h2>Topik penelitian</h2><div class="chat-input"><input id="researchInput" placeholder="Cari topik, misalnya Proof of Work..." /><button id="researchBtn">Susun</button></div><div id="researchResult" class="notice hidden"></div></div>
+  <div class="panel"><h2>Template riset</h2><table class="table"><tr><th>Topik</th><th>Fokus</th><th>Status</th></tr><tr><td>Proof of Work</td><td>Konsensus blockchain</td><td class="token">Draft</td></tr><tr><td>Smart Contract</td><td>Eksekusi program</td><td class="token">Draft</td></tr><tr><td>AI Integration</td><td>RPC & wallet tools</td><td class="token">Draft</td></tr></table></div>
+</section>
+<section id="code" class="page hidden">
+  <div class="eyebrow">Developer tools</div><h1>Code Studio</h1><p class="sub">Editor konsep untuk menyimpan potongan kode dan prompt coding.</p>
+  <div class="split"><div class="panel"><h2>Prompt coding</h2><textarea id="codePrompt" placeholder="Jelaskan fitur yang ingin dibuat..."></textarea><button id="codeBtn" style="margin-top:12px">Buat contoh ↗</button></div><div class="panel"><h2>Output contoh</h2><div class="code" id="codeOutput">// Output akan muncul di sini
+// Demo lokal — belum menjalankan AI/API.</div></div></div>
+</section>
+<section id="blockchain" class="page hidden">
+  <div class="eyebrow">REN network concept</div><h1>REN Blockchain</h1><p class="sub">Dashboard tokenomics dan parameter jaringan yang direncanakan.</p>
+  <div class="grid">
+    <div class="stat"><div class="k">MAX SUPPLY</div><div class="v">120M <span class="token">REN</span></div><div class="foot">Batas suplai rancangan</div></div>
+    <div class="stat"><div class="k">MINING REWARD</div><div class="v">0.1 REN</div><div class="foot">Per blok, sesuai rancangan</div></div>
+    <div class="stat"><div class="k">FEE BURN</div><div class="v">1%</div><div class="foot">Dari biaya transaksi</div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Alokasi suplai</h2><span class="pill">Proposed tokenomics</span></div>
+    <table class="table"><tr><th>Alokasi</th><th>Jumlah</th><th>Bagian</th></tr><tr><td>Developer</td><td>20,000,000 REN</td><td>16.67%</td></tr><tr><td>Community</td><td>10,000,000 REN</td><td>8.33%</td></tr><tr><td>Mining</td><td>90,000,000 REN</td><td>75%</td></tr></table>
+    <div class="meter"><span></span></div><div class="foot">Visualisasi proporsi total 120 juta REN.</div>
+    <div class="notice">Status: konsep UI saja. Belum terhubung ke node, wallet, miner, smart contract, atau endpoint JSON-RPC. Angka di atas adalah parameter rancangan, bukan data jaringan aktif.</div>
+  </div>
+</section>
+<footer>REN AI • Interactive concept preview • Not connected to production services</footer>
+</main>
+</div>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')];
+document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+  n.classList.add('active');
+  pages.forEach(p=>p.classList.toggle('hidden',p.id!==n.dataset.page));
+}));
+function reply(text){
+  const chat=document.getElementById('chat');
+  const u=document.createElement('div');u.className='msg user';u.textContent=text;chat.appendChild(u);
+  const a=document.createElement('div');a.className='msg';
+  const who=document.createElement('div');who.className='who';who.textContent='REN AI · DEMO';
+  const body=document.createElement('div');
+  body.textContent='Permintaan diterima: "'+text+'". Ini adalah simulasi antarmuka. Untuk jawaban AI sungguhan, REN AI perlu dihubungkan ke backend dan penyedia model melalui API.';
+  a.append(who,body);chat.appendChild(a);chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('send').addEventListener('click',()=>{
+ const v=document.getElementById('prompt').value.trim();if(!v)return;reply(v);document.getElementById('prompt').value='';
+});
+document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click()});
+document.querySelectorAll('.tool').forEach(t=>t.addEventListener('click',()=>{document.getElementById('prompt').value=t.dataset.prompt}));
+document.getElementById('buildBtn').addEventListener('click',()=>{
+ const v=document.getElementById('buildPrompt').value.trim();const r=document.getElementById('buildResult');
+ r.classList.remove('hidden');r.textContent=v?'Konsep dibuat (simulasi): pecah fitur menjadi halaman utama, komponen UI, penyimpanan data, autentikasi, dan integrasi API. Deskripsi: '+v:'Masukkan deskripsi aplikasi terlebih dahulu.';
+});
+document.getElementById('researchBtn').addEventListener('click',()=>{
+ const v=document.getElementById('researchInput').value.trim(),r=document.getElementById('researchResult');
+ r.classList.remove('hidden');r.textContent=v?'Kerangka riset untuk "'+v+'": definisi, cara kerja, komponen utama, risiko, studi implementasi, dan daftar pertanyaan lanjutan. Ini template lokal, bukan hasil pencarian web.':'Masukkan topik penelitian.';
+});
+document.getElementById('codeBtn').addEventListener('click',()=>{
+ const v=document.getElementById('codePrompt').value.trim();
+ document.getElementById('codeOutput').textContent=v?'// Draft tugas coding (simulasi)\n// '+v+'\n\nasync function main() {\n  // TODO: implementasikan kebutuhan di atas\n  return { status: "draft" };\n}\n':'// Tulis kebutuhan fitur terlebih dahulu.';
+});
+</script>
+</body>
+</html>
